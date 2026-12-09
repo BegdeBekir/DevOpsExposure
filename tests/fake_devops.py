@@ -4,6 +4,7 @@ Consul without ACLs and with script checks (8500), Nomad (4646), Vault uninitial
 admin (8080), Prometheus with the admin API (9090), Grafana anonymous (3000), Kibana without security (5601), Portainer
 before setup (9000), Jupyter without a token (8888), TeamCity (8111) and Nexus (8081). GET-only, canned answers."""
 import json
+import re
 import os
 import socket
 import ssl
@@ -20,6 +21,15 @@ def handler(routes, server="", headers=None):
             if not chunk:
                 return
             data += chunk
+        # read the request body too: closing with unread data makes Windows reset the connection before the reply arrives
+        head_raw, _, rest = data.partition(b"\r\n\r\n")
+        m = re.search(rb"(?im)^content-length:\s*(\d+)", head_raw)
+        need = int(m.group(1)) if m else 0
+        while len(rest) < need:
+            chunk = c.recv(4096)
+            if not chunk:
+                break
+            rest += chunk
         line = data.split(b"\r\n", 1)[0].decode()
         method, target = line.split()[:2]
         res = routes.get("%s %s" % (method, target)) or routes.get(target) or routes.get(target.split("?")[0]) or (404, "not found", {})
