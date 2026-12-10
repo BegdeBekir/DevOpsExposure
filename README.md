@@ -4,6 +4,10 @@
 
 **Find the build, container and orchestration services that hand out root, cluster admin or source code to anyone on the network — Docker Engine API, registries, Kubernetes API servers and kubelets, etcd, Consul, Nomad, Vault, Jenkins, GitLab, Prometheus, Grafana, Kibana, Portainer, Jupyter, Airflow, SonarQube, TeamCity and Nexus — with read-only requests.**
 
+![DevOpsExposure — a real run](docs/demo.svg)
+
+<sub>A real run, recorded for this README — where it ran is in the window title and under [Tested against](#tested-against).</sub>
+
 Each service is recognised by an API answer only it gives (`/version` with `ApiVersion`, `Docker-Distribution-Api-Version`,
 `PodList`, `etcdserver`, `X-Jenkins`, ...), so a generic web page on the same port is never mistaken for it. Plain HTTP
 is tried first and HTTPS (certificate not verified) when the port speaks TLS.
